@@ -17,9 +17,17 @@ function advance(room, now, ticks) {
   for (const [token, p] of room.players) {
     if (now - p.seen > 15000) { room.players.delete(token); continue; }
     const dx = now - p.seen < 900 ? p.dx : 0, dy = now - p.seen < 900 ? p.dy : 0;
-    const speed = 3.5 * ticks / (Math.hypot(dx, dy) || 1);
-    p.x = Math.max(74, Math.min(width - 74, p.x + dx * speed));
-    p.y = Math.max(128, Math.min(height - 47, p.y + dy * speed));
+    const speed = 3.5 / (Math.hypot(dx, dy) || 1);
+    const targetX = dx * speed;
+    const targetY = dy * speed;
+    const friction = .78 ** ticks;
+    const vx = p.vx ?? 0;
+    const vy = p.vy ?? 0;
+    const coast = (1 - friction) / -Math.log(.78);
+    p.x = Math.max(74, Math.min(width - 74, p.x + (dx ? targetX * ticks : vx * coast)));
+    p.y = Math.max(128, Math.min(height - 47, p.y + (dy ? targetY * ticks : vy * coast)));
+    p.vx = dx ? targetX : Math.abs(vx * friction) < .04 ? 0 : vx * friction;
+    p.vy = dy ? targetY : Math.abs(vy * friction) < .04 ? 0 : vy * friction;
     if (dx) p.face = dx;
   }
   for (const flake of room.flakes) {
