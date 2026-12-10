@@ -1,13 +1,25 @@
 import { randomUUID } from 'node:crypto';
 
 const width = 840, height = 470;
-const species = ['dorado', 'guppy', 'betta'];
+const species = ['dorado', 'guppy', 'betta', 'koi', 'payaso', 'angel', 'globo', 'anguila', 'tiburon',
+  'raya', 'pez-espada', 'bagre', 'cabracho', 'neon', 'atun', 'pez-luna', 'pez-leon', 'pez-sierra',
+  'pirana', 'disco'];
+const greetings = ['(o_o)/', '(n_n)/', ':)', '(^_^)/', '<3', ':D', '\u{1F44B}', '\u{1F642}'];
 export const roomPattern = /^[a-z0-9-]{1,40}$/;
 
 function cleanName(value) {
   if (typeof value !== 'string') return 'Pez';
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 20) || 'Pez';
+}
+
+const blocked = /\b(?:mierdas?|put[oa]s?|put[oa]zo|cabron(?:es|as?)?|pendej[oa]s?|imbecil(?:es)?|joder|ching[a-z]*|vergas?|culer[oa]s?|malparid[oa]s?|hijueput[oa]s?|fuck[a-z]*|shit[a-z]*|bitch(?:es)?|assholes?)\b/gi;
+
+function filterMessage(value) {
+  if (typeof value !== 'string') return '';
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7e]/g, ' ').replace(/ +/g, ' ').trim().slice(0, 64)
+    .replace(blocked, word => '*'.repeat(word.length));
 }
 
 export function createRoom(now) {
@@ -55,7 +67,7 @@ export function updateRoom(room, input, now) {
   let p = room.players.get(token);
   if (!p) {
     if (room.players.size >= 24) return null;
-    p = { id: randomUUID(), x: 170 + Math.random() * 500, y: 200 + Math.random() * 110, face: 1, eaten: 0, fed: 0, feedSeq: 0, waveSeq: 0, waveAt: 0 };
+    p = { id: randomUUID(), x: 170 + Math.random() * 500, y: 200 + Math.random() * 110, face: 1, eaten: 0, fed: 0, feedSeq: 0, waveSeq: 0, waveAt: 0, kind: species[Math.floor(Math.random() * species.length)] };
     token = randomUUID();
     room.players.set(token, p);
   }
@@ -63,9 +75,20 @@ export function updateRoom(room, input, now) {
   p.name = cleanName(input.name);
   if (Number.isSafeInteger(input.wave) && input.wave > p.waveSeq) {
     p.waveSeq = input.wave;
-    if (now - p.waveAt >= 800) p.waveAt = now;
+    if (now - p.waveAt >= 550) {
+      p.waveAt = now;
+      p.greeting = greetings.includes(input.greeting) ? input.greeting : greetings[0];
+    }
   }
-  p.kind = species.includes(input.kind) ? input.kind : species[0];
+  if (Number.isSafeInteger(input.chatSeq) && input.chatSeq > (p.chatSeq ?? 0)) {
+    p.chatSeq = input.chatSeq;
+    const message = filterMessage(input.message);
+    if (message && now - (p.chatAt ?? 0) >= 1200) {
+      p.message = message;
+      p.chatAt = now;
+    }
+  }
+  if (!species.includes(p.kind)) p.kind = species[0];
   p.dx = [-1, 1].includes(input.dx) ? input.dx : 0;
   p.dy = [-1, 1].includes(input.dy) ? input.dy : 0;
   if (Number.isSafeInteger(input.feed) && input.feed > p.feedSeq) {
@@ -78,7 +101,7 @@ export function updateRoom(room, input, now) {
       }
     }
   }
-  const players = [...room.players.values()].map(({ id, x, y, face, kind, eaten, name, waveAt }) => ({ id, x, y, face, kind, eaten, name, waveAt }));
+  const players = [...room.players.values()].map(({ id, x, y, face, kind, eaten, name, waveAt, greeting, vx, vy, message, chatAt }) => ({ id, x, y, face, kind, eaten, name, waveAt, greeting, vx, vy, message, chatAt }));
   return { you: p.id, token, players, flakes: room.flakes, bug: room.bug, now };
 }
 

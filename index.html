@@ -2,50 +2,53 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111c20">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b2c">
 <title>Fishy | Acuario compartido</title>
 <link rel="stylesheet" href="/style.css">
 <script src="/game.js" defer></script>
 </head>
 <body>
-<main>
-  <header><h1>fishy &gt;&lt;&gt;</h1><div class="actions">
-    <button id="music" aria-pressed="false">[ Musica ]</button>
+<main id="game" hidden>
+  <canvas id="tank" width="840" height="470" aria-label="Acuario de peces ASCII"></canvas>
+  <header>
+    <span id="online" role="status">Conectando...</span>
+    <button id="options" aria-label="Opciones y peces conectados" aria-expanded="false" aria-controls="panel">[ ... ]</button>
+  </header>
+  <section id="panel" aria-label="Opciones y peces conectados" hidden>
+    <ul id="roster" aria-label="Peces conectados"></ul>
     <button id="share">[ Copiar enlace ]</button>
-  </div></header>
-  <form id="profile">
-    <label for="name">Nombre de tu pez</label>
-    <input id="name" type="text" required maxlength="20" autocomplete="off" placeholder="Ej. Burbuja">
-    <button type="submit" id="save">[ Entrar ]</button>
+    <button id="chatToggle" aria-expanded="false" aria-controls="chat">[ Chat ]</button>
+    <button id="rename">[ Cambiar nombre ]</button>
+    <button id="music">[ Musica: apagada ]</button>
+    <small>Flechas: nadar / Espacio: alimentar / E: saludar</small>
+    <small>Hojuelas comidas <strong id="eaten">0</strong></small>
+    <small>Fishy / Nekopin</small>
+    <small><a href="https://opengameart.org/content/nintendo-style-funny-music-loop-01">Aquatic Circus / PlayOnLoop.com</a> / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
+  </section>
+  <form id="chat" hidden>
+    <label for="message">Mensaje para la sala</label>
+    <input id="message" maxlength="64" autocomplete="off" required>
+    <button type="submit">[ Enviar ]</button>
   </form>
-  <div class="layout">
-    <section class="tank" aria-label="Acuario multijugador">
-      <div class="tank-bar"><span id="room"></span><span id="online" role="status">[ Elige un nombre ]</span></div>
-      <canvas id="tank" width="840" height="470" aria-label="Acuario de peces ASCII"></canvas>
-      <div class="tank-bar bottom"><span>Hojuelas comidas</span><strong id="eaten">0</strong></div>
-    </section>
-    <aside aria-label="Peces conectados"><h2>[ Peces conectados ]</h2><ul id="roster"></ul></aside>
-  </div>
-  <div class="controls">
-    <fieldset>
-      <legend>Tu pez</legend>
-      <label><input type="radio" name="fish" value="dorado" checked><span class="gold">Dorado</span></label>
-      <label><input type="radio" name="fish" value="guppy"><span class="green">Guppy</span></label>
-      <label><input type="radio" name="fish" value="betta"><span class="rose">Betta</span></label>
-    </fieldset>
-    <div class="keys"><span><kbd>Flechas</kbd> Nadar</span><span><kbd>Espacio</kbd> Alimentar</span><span><kbd>E</kbd> Saludar</span></div>
-  </div>
-  <div class="touch" aria-label="Controles tactiles">
-    <button data-move="ArrowLeft" aria-label="Nadar a la izquierda">&lt;</button>
-    <button data-move="ArrowUp" aria-label="Nadar hacia arriba">^</button>
-    <button data-move="ArrowDown" aria-label="Nadar hacia abajo">v</button>
-    <button data-move="ArrowRight" aria-label="Nadar a la derecha">&gt;</button>
-    <button id="feed">[ Alimentar ]</button>
-    <button id="wave">[ Saludar ]</button>
-  </div>
-  <footer>"Aquatic Circus" / <a href="https://opengameart.org/content/nintendo-style-funny-music-loop-01">PlayOnLoop.com</a> / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
-  <audio id="audio" src="/aquatic-circus.wav" loop preload="none"></audio>
+  <span id="chatStatus" class="sr-only" role="status"></span>
+  <footer>
+    <div class="stick" id="stick" aria-label="Control tactil de nado" role="group">
+      <span aria-hidden="true">^</span><span aria-hidden="true">&lt; + &gt;</span><span aria-hidden="true">v</span>
+      <span id="thumb" aria-hidden="true">o</span>
+    </div>
+    <div class="actions">
+      <button id="feed">[ Alimentar ]</button>
+      <button id="wave" aria-expanded="false" aria-controls="greetings">[ Saludar ]</button>
+    </div>
+    <div id="greetings" aria-label="Elegir un saludo" hidden></div>
+  </footer>
 </main>
+<form id="profile">
+  <label for="name">Nombre de tu pez</label>
+  <input id="name" type="text" required maxlength="20" autocomplete="off" placeholder="Ej. Burbuja">
+  <button type="submit" id="save">[ Entrar ]</button>
+</form>
+<audio id="audio" src="/aquatic-circus.wav" loop preload="none"></audio>
 </body>
 </html>
