@@ -7,11 +7,14 @@ const compareAndSet = [
   "return 1",
 ].join('\n');
 
+const redisUrl = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+
 async function redis(command) {
-  const response = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
+  const response = await fetch(redisUrl, {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + process.env.UPSTASH_REDIS_REST_TOKEN,
+      Authorization: 'Bearer ' + redisToken,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(command),
@@ -30,7 +33,7 @@ export default async function handler(req, res) {
   const input = req.body;
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       JSON.stringify(input).length > 2048) return res.status(400).end();
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+  if (!redisUrl || !redisToken) {
     return res.status(503).json({ error: 'storage_unconfigured' });
   }
   const key = 'fishy:v1:' + req.query.room;
