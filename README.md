@@ -12,21 +12,6 @@ navegador. No se requiere cuenta.
 - Nota musical: apagada, baja, media o alta.
 - [=]: jugadores, enlace de sala, cambio de nombre o de pez al azar y creditos.
 
-## Desarrollo local
-
-En Windows, abre Jugar.cmd. Tambien puedes ejecutar npm start y abrir
-http://127.0.0.1:4173. Para probar con dos jugadores, abre la misma sala en
-dos pestañas. Las salas locales viven en la memoria del servidor.
-
-## Vercel
-
-Importa el repositorio sin seleccionar un framework. npm run build prepara
-los recursos estaticos. api/sync.mjs guarda el estado de cada sala en Redis.
-
-Conecta Upstash Redis desde el Marketplace para inyectar KV_REST_API_URL y
-KV_REST_API_TOKEN. La API tambien acepta UPSTASH_REDIS_REST_URL y
-UPSTASH_REDIS_REST_TOKEN. Configura las variables en Vercel, fuera del
-repositorio.
 
 ## Licencia y creditos
 
