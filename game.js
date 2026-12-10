@@ -205,7 +205,15 @@ function draw(timestamp) {
     point.x += (p.x - point.x) * .24;
     point.y += (p.y - point.y) * .24;
     drawn.set(p.id, point);
-    glyph(p.face === 1 ? appearance.right : appearance.left, point.x - p.face * 15, point.y, appearance.ink, 18);
+    const body = p.face === 1 ? appearance.right : appearance.left;
+    const phase = time * 7 + p.id.charCodeAt(0) * .43;
+    for (let i = 0; i < body.length; i++) {
+      const distanceFromHead = p.face === 1 ? body.length - 1 - i : i;
+      const tail = distanceFromHead / (body.length - 1);
+      const ripple = calm ? 0 : Math.sin(phase - tail * 3.8) * tail * 7;
+      const x = point.x - p.face * 15 + (i - (body.length - 1) / 2) * 10.8;
+      glyph(body[i], x, point.y + ripple, appearance.ink, 18);
+    }
     glyph(p.face === 1 ? '>' : '<', point.x + p.face * 26, point.y, appearance.ink, 18);
     const nameX = Math.max(85, Math.min(755, point.x));
     glyph((p.id === you ? '* ' : '') + p.name, nameX, point.y + 21, '#e4ebdc', 13);
