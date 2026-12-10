@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111c20">
+<title>Fishy | Acuario compartido</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/game.js" defer></script>
+</head>
+<body>
+<main>
+  <header><h1>fishy &gt;&lt;&gt;</h1><div class="actions">
+    <button id="music" aria-pressed="false">[ Musica ]</button>
+    <button id="share">[ Copiar enlace ]</button>
+  </div></header>
+  <form id="profile">
+    <label for="name">Nombre de tu pez</label>
+    <input id="name" type="text" required maxlength="20" autocomplete="off" placeholder="Ej. Burbuja">
+    <button type="submit" id="save">[ Entrar ]</button>
+  </form>
+  <div class="layout">
+    <section class="tank" aria-label="Acuario multijugador">
+      <div class="tank-bar"><span id="room"></span><span id="online" role="status">[ Elige un nombre ]</span></div>
+      <canvas id="tank" width="840" height="470" aria-label="Acuario de peces ASCII"></canvas>
+      <div class="tank-bar bottom"><span>Hojuelas comidas</span><strong id="eaten">0</strong></div>
+    </section>
+    <aside aria-label="Peces conectados"><h2>[ Peces conectados ]</h2><ul id="roster"></ul></aside>
+  </div>
+  <div class="controls">
+    <fieldset>
+      <legend>Tu pez</legend>
+      <label><input type="radio" name="fish" value="dorado" checked><span class="gold">Dorado</span></label>
+      <label><input type="radio" name="fish" value="guppy"><span class="green">Guppy</span></label>
+      <label><input type="radio" name="fish" value="betta"><span class="rose">Betta</span></label>
+    </fieldset>
+    <div class="keys"><span><kbd>Flechas</kbd> Nadar</span><span><kbd>Espacio</kbd> Alimentar</span><span><kbd>E</kbd> Saludar</span></div>
+  </div>
+  <div class="touch" aria-label="Controles tactiles">
+    <button data-move="ArrowLeft" aria-label="Nadar a la izquierda">&lt;</button>
+    <button data-move="ArrowUp" aria-label="Nadar hacia arriba">^</button>
+    <button data-move="ArrowDown" aria-label="Nadar hacia abajo">v</button>
+    <button data-move="ArrowRight" aria-label="Nadar a la derecha">&gt;</button>
+    <button id="feed">[ Alimentar ]</button>
+    <button id="wave">[ Saludar ]</button>
+  </div>
+  <footer>"Aquatic Circus" / <a href="https://opengameart.org/content/nintendo-style-funny-music-loop-01">PlayOnLoop.com</a> / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+  <audio id="audio" src="/aquatic-circus.wav" loop preload="none"></audio>
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+import { randomUUID } from 'node:crypto';
+
+const width = 840, height = 470;
+const species = ['dorado', 'guppy', 'betta'];
+export const roomPattern = /^[a-z0-9-]{1,40}$/;
+
+function cleanName(value) {
+  if (typeof value !== 'string') return 'Pez';
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 20) || 'Pez';
+}
+
+export function createRoom(now) {
+  return { players: new Map(), flakes: [], bug: null, last: now, nextBug: now + 8000 };
+}
+function advance(room, now, ticks) {
+  for (const [token, p] of room.players) {
+    if (now - p.seen > 15000) { room.players.delete(token); continue; }
+    const dx = now - p.seen < 900 ? p.dx : 0, dy = now - p.seen < 900 ? p.dy : 0;
+    const speed = 3.5 * ticks / (Math.hypot(dx, dy) || 1);
+    p.x = Math.max(74, Math.min(width - 74, p.x + dx * speed));
+    p.y = Math.max(128, Math.min(height - 47, p.y + dy * speed));
+    if (dx) p.face = dx;
+  }
+  for (const flake of room.flakes) {
+    flake.y += 0.86 * ticks;
+    flake.x = flake.originX + Math.sin(flake.y / 25 + flake.phase) * 6;
+    for (const p of room.players.values()) {
+      if (Math.hypot(p.x + p.face * 26 - flake.x, p.y - flake.y) <= 10) {
+        p.eaten++;
+        flake.y = height;
+        break;
+      }
+    }
+  }
+  room.flakes = room.flakes.filter(f => f.y < height - 19);
+  if (now >= room.nextBug) {
+    room.bug = { start: now, land: Math.random() < 0.55, reverse: Math.random() < 0.5 };
+    room.nextBug = now + 19000 + Math.random() * 22000;
+  }
+}
+export function updateRoom(room, input, now) {
+  const ticks = Math.max(0, Math.min(20, (now - room.last) / 30));
+  advance(room, now, ticks);
+  room.last = Math.max(room.last, now);
+  let token = input.token;
+  let p = room.players.get(token);
+  if (!p) {
+    if (room.players.size >= 24) return null;
+    p = { id: randomUUID(), x: 170 + Math.random() * 500, y: 200 + Math.random() * 110, face: 1, eaten: 0, fed: 0, feedSeq: 0, waveSeq: 0, waveAt: 0 };
+    token = randomUUID();
+    room.players.set(token, p);
+  }
+  p.seen = now;
+  p.name = cleanName(input.name);
+  if (Number.isSafeInteger(input.wave) && input.wave > p.waveSeq) {
+    p.waveSeq = input.wave;
+    if (now - p.waveAt >= 800) p.waveAt = now;
+  }
+  p.kind = species.includes(input.kind) ? input.kind : species[0];
+  p.dx = [-1, 1].includes(input.dx) ? input.dx : 0;
+  p.dy = [-1, 1].includes(input.dy) ? input.dy : 0;
+  if (Number.isSafeInteger(input.feed) && input.feed > p.feedSeq) {
+    p.feedSeq = input.feed;
+    if (now - p.fed > 650 && room.flakes.length < 85) {
+      p.fed = now;
+      for (const [i, offset] of [-29, 0, 19, 36].entries()) {
+        const x = p.x + offset;
+        room.flakes.push({ x, originX: x, y: 100 - i * 9, phase: Math.random() * 7 });
+      }
+    }
+  }
+  const players = [...room.players.values()].map(({ id, x, y, face, kind, eaten, name, waveAt }) => ({ id, x, y, face, kind, eaten, name, waveAt }));
+  return { you: p.id, token, players, flakes: room.flakes, bug: room.bug, now };
+}
+
+export function serialize(room) {
+  return JSON.stringify({ ...room, players: [...room.players] });
+}
+
+export function deserialize(json) {
+  const room = JSON.parse(json);
+  room.players = new Map(room.players);
+  return room;
+}
