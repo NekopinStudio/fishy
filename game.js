@@ -35,7 +35,7 @@ document.querySelector('#profile').addEventListener('submit', event => {
 nameField.addEventListener('input', () => nameField.setCustomValidity(''));
 document.querySelector('#wave').addEventListener('click', () => wave++);
 const roomUrl = new URL(location.href);
-const room = /^[a-z0-9-]{1,40}$/.test(roomUrl.searchParams.get('sala'))
+const room = /^[a-z0-9-]{1,40}$/.test(roomUrl.searchParams.get('sala') ?? '')
   ? roomUrl.searchParams.get('sala') : Math.random().toString(36).slice(2, 10);
 roomUrl.searchParams.set('sala', room);
 history.replaceState(null, '', roomUrl);
