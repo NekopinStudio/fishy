@@ -77,7 +77,8 @@ export function updateRoom(room, input, now) {
     p.waveSeq = input.wave;
     if (now - p.waveAt >= 550) {
       p.waveAt = now;
-      p.greeting = greetings.includes(input.greeting) ? input.greeting : greetings[0];
+      const choices = greetings.filter(greeting => greeting !== p.greeting);
+      p.greeting = choices[Math.floor(Math.random() * choices.length)];
     }
   }
   if (Number.isSafeInteger(input.chatSeq) && input.chatSeq > (p.chatSeq ?? 0)) {
@@ -89,6 +90,11 @@ export function updateRoom(room, input, now) {
     }
   }
   if (!species.includes(p.kind)) p.kind = species[0];
+  if (Number.isSafeInteger(input.reroll) && input.reroll > (p.reroll ?? 0)) {
+    p.reroll = input.reroll;
+    const choices = species.filter(kind => kind !== p.kind);
+    p.kind = choices[Math.floor(Math.random() * choices.length)];
+  }
   p.dx = [-1, 1].includes(input.dx) ? input.dx : 0;
   p.dy = [-1, 1].includes(input.dy) ? input.dy : 0;
   if (Number.isSafeInteger(input.feed) && input.feed > p.feedSeq) {

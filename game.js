@@ -11,7 +11,6 @@ const music = document.querySelector('#music');
 const options = document.querySelector('#options');
 const panel = document.querySelector('#panel');
 const waveButton = document.querySelector('#wave');
-const greetings = document.querySelector('#greetings');
 const chatToggle = document.querySelector('#chatToggle');
 const chat = document.querySelector('#chat');
 const chatField = document.querySelector('#message');
@@ -20,7 +19,6 @@ const directions = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const keys = new Set();
 const drawn = new Map();
 const seenMessages = new Map();
-const faces = ['(o_o)/', '(n_n)/', ':)', '(^_^)/', '<3', ':D', '\u{1F44B}', '\u{1F642}'];
 const fish = {
   dorado: ['Dorado', '#ffcf87', '><||||o'],
   guppy: ['Guppy', '#a1e9cf', '>>==o'],
@@ -54,7 +52,7 @@ let receivedAt = performance.now();
 let lastRoster = '';
 let feed = 0;
 let wave = 0;
-let greeting = faces[0];
+let reroll = 0;
 let chatSeq = 0;
 let message = '';
 let pointerX = 0;
@@ -110,19 +108,13 @@ profile.addEventListener('submit', event => {
   kick();
 });
 nameField.addEventListener('input', () => nameField.setCustomValidity(''));
-waveButton.addEventListener('click', () => toggle(waveButton, greetings));
-for (const face of faces) {
-  const button = document.createElement('button');
-  button.textContent = face;
-  button.addEventListener('click', () => {
-    greeting = face;
-    wave++;
-    toggle(waveButton, greetings, false);
-    kick();
-  });
-  greetings.append(button);
-}
-
+function greet() { wave++; kick(); }
+waveButton.addEventListener('click', greet);
+document.querySelector('#reroll').addEventListener('click', () => {
+  reroll++;
+  toggle(options, panel, false);
+  kick();
+});
 function openChat() {
   toggle(options, panel, false);
   toggle(chatToggle, chat);
@@ -153,15 +145,13 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape') {
     toggle(chatToggle, chat, false);
     toggle(options, panel, false);
-    toggle(waveButton, greetings, false);
   }
   if (e.target.closest?.('input,textarea')) return;
   if (directions.includes(e.key)) {
     e.preventDefault();
     if (!keys.has(e.key)) { keys.add(e.key); kick(); }
   } else if (e.code === 'KeyE' && !e.repeat) {
-    wave++;
-    kick();
+    greet();
   } else if (e.code === 'KeyT' && !e.repeat) {
     e.preventDefault();
     openChat();
@@ -171,40 +161,37 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('keyup', e => { if (keys.delete(e.key)) kick(); });
-const stick = document.querySelector('#stick');
-const thumb = document.querySelector('#thumb');
 let pointerId = null;
+let originX = 0;
+let originY = 0;
+
 function resetPointer() {
   pointerId = null;
   pointerX = 0;
   pointerY = 0;
-  thumb.style.transform = '';
 }
-function pointStick(event) {
-  const box = stick.getBoundingClientRect();
-  const x = event.clientX - box.left - box.width / 2;
-  const y = event.clientY - box.top - box.height / 2;
+
+canvas.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'mouse' || pointerId !== null) return;
+  pointerId = event.pointerId;
+  originX = event.clientX;
+  originY = event.clientY;
+  canvas.setPointerCapture(pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (event.pointerId !== pointerId) return;
+  const x = event.clientX - originX;
+  const y = event.clientY - originY;
   const length = Math.hypot(x, y);
-  const scale = Math.min(1, 35 / (length || 1));
-  thumb.style.transform = 'translate(' + x * scale + 'px,' + y * scale + 'px)';
-  const dx = length > 12 && Math.abs(x) / length > .37 ? Math.sign(x) : 0;
-  const dy = length > 12 && Math.abs(y) / length > .37 ? Math.sign(y) : 0;
+  const dx = length > 8 && Math.abs(x) / length > .38 ? Math.sign(x) : 0;
+  const dy = length > 8 && Math.abs(y) / length > .38 ? Math.sign(y) : 0;
   if (dx === pointerX && dy === pointerY) return;
   pointerX = dx;
   pointerY = dy;
   kick();
-}
-stick.addEventListener('pointerdown', event => {
-  if (pointerId !== null) return;
-  pointerId = event.pointerId;
-  stick.setPointerCapture(pointerId);
-  pointStick(event);
-});
-stick.addEventListener('pointermove', event => {
-  if (event.pointerId === pointerId) pointStick(event);
 });
 for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  stick.addEventListener(eventName, event => {
+  canvas.addEventListener(eventName, event => {
     if (event.pointerId !== pointerId) return;
     resetPointer();
     kick();
@@ -243,7 +230,11 @@ music.addEventListener('click', async () => {
       await audio.play();
     } catch { audioLevel = 0; }
   } else audio.pause();
-  music.textContent = '[ Musica: ' + volumeNames[audioLevel] + ' ]';
+  const label = 'Musica: ' + volumeNames[audioLevel];
+  music.title = label;
+  music.setAttribute('aria-label', label);
+  music.setAttribute('aria-pressed', String(audioLevel !== 0));
+  music.textContent = '\u266a' + (audioLevel ? ' ' + audioLevel : '');
 });
 
 const share = document.querySelector('#share');
@@ -273,7 +264,7 @@ async function sync() {
   try {
     const response = await fetch('/room/' + room, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, feed, wave, greeting, name: savedName, chatSeq, message, dx, dy }),
+      body: JSON.stringify({ token, feed, wave, reroll, name: savedName, chatSeq, message, dx, dy }),
       signal: AbortSignal.timeout(3000),
     });
     if (!response.ok) {
@@ -325,6 +316,15 @@ function glyph(value, x, y, color, size = 16) {
   ctx.font = size + 'px monospace';
   ctx.fillStyle = color;
   ctx.fillText(value, x, y);
+}
+
+function reconcileAxis(position, speed, target, dt, min, max) {
+  const travel = speed * dt / 30;
+  const correction = (target - position - travel) * (1 - Math.exp(-dt / 105));
+  const adjustment = Math.abs(speed) > .08
+    ? Math.max(-Math.abs(travel) * .68, Math.min(Math.abs(travel) * .68, correction))
+    : correction;
+  return Math.max(min, Math.min(max, position + travel + adjustment));
 }
 
 function draw(timestamp) {
@@ -387,21 +387,23 @@ function draw(timestamp) {
     const ownFish = p.id === you;
     const point = drawn.get(p.id) ?? { x: p.x, y: p.y, vx: 0, vy: 0 };
     const inputSpeed = 3.5 / (Math.hypot(inputX, inputY) || 1);
-    const vx = ownFish && inputX ? inputX * inputSpeed : p.vx ?? 0;
-    const vy = ownFish && inputY ? inputY * inputSpeed : p.vy ?? 0;
+    const vx = p.vx ?? 0;
+    const vy = p.vy ?? 0;
     const lead = ageMs / 30;
     const targetX = Math.max(74, Math.min(766, p.x + vx * lead));
     const targetY = Math.max(128, Math.min(423, p.y + vy * lead));
-    const smoothing = 1 - Math.exp(-dt / (ownFish ? 54 : 80));
     if (ownFish) {
-      const speedChange = 1 - Math.exp(-dt / (inputX || inputY ? 33 : 84));
-      point.vx += (vx - point.vx) * speedChange;
-      point.vy += (vy - point.vy) * speedChange;
-      point.x += point.vx * dt / 30;
-      point.y += point.vy * dt / 30;
+      const directionChange = 1 - Math.exp(-dt / 25);
+      const coast = .78 ** (dt / 30);
+      point.vx = inputX ? Math.max(0, point.vx * inputX) * inputX * (1 - directionChange) + inputX * inputSpeed * directionChange : point.vx * coast;
+      point.vy = inputY ? Math.max(0, point.vy * inputY) * inputY * (1 - directionChange) + inputY * inputSpeed * directionChange : point.vy * coast;
+      point.x = reconcileAxis(point.x, point.vx, targetX, dt, 74, 766);
+      point.y = reconcileAxis(point.y, point.vy, targetY, dt, 128, 423);
+    } else {
+      const smoothing = 1 - Math.exp(-dt / 80);
+      point.x += (targetX - point.x) * smoothing;
+      point.y += (targetY - point.y) * smoothing;
     }
-    point.x = Math.max(74, Math.min(766, point.x + (targetX - point.x) * smoothing));
-    point.y = Math.max(128, Math.min(423, point.y + (targetY - point.y) * smoothing));
     drawn.set(p.id, point);
     const face = ownFish && inputX ? inputX : p.face;
     const body = face === 1 ? silhouette : mirrorBody(silhouette);

@@ -16,6 +16,7 @@ const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/game.js', ['game.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
+  ['/nekopin-games.png', ['nekopin-games.png', 'image/png']],
   ['/aquatic-circus.wav', ['aquatic-circus.wav', 'audio/wav']],
 ].map(([route, [file, type]]) => [route, [readFileSync(new URL(file, import.meta.url)), type]]));
 

@@ -13,17 +13,23 @@
   <canvas id="tank" width="840" height="470" aria-label="Acuario de peces ASCII"></canvas>
   <header>
     <span id="online" role="status">Conectando...</span>
-    <button id="options" aria-label="Opciones y peces conectados" aria-expanded="false" aria-controls="panel">[ ... ]</button>
+    <div class="quick-actions">
+      <button id="music" title="Musica: apagada" aria-label="Musica: apagada">&#9834;</button>
+      <button id="options" aria-label="Menu y peces conectados" aria-expanded="false" aria-controls="panel">[=]</button>
+    </div>
   </header>
   <section id="panel" aria-label="Opciones y peces conectados" hidden>
     <ul id="roster" aria-label="Peces conectados"></ul>
     <button id="share">[ Copiar enlace ]</button>
-    <button id="chatToggle" aria-expanded="false" aria-controls="chat">[ Chat ]</button>
     <button id="rename">[ Cambiar nombre ]</button>
-    <button id="music">[ Musica: apagada ]</button>
-    <small>Flechas: nadar / Espacio: alimentar / E: saludar</small>
+    <button id="reroll">[ Otro pez al azar ]</button>
+    <small>Flechas o deslizar: nadar / Espacio: alimentar / E: saludar / T: chat</small>
     <small>Hojuelas comidas <strong id="eaten">0</strong></small>
-    <small>Fishy / Nekopin</small>
+    <a class="studio" href="https://nekopin-web.vercel.app/" target="_blank" rel="noopener">
+      <img src="/nekopin-games.png" width="44" height="44" alt="">
+      <span>Nekopin Games / Sitio oficial</span>
+    </a>
+    <small>Fishy / Nekopin / <a href="https://github.com/NekopinStudio/fishy/blob/main/LICENSE">Licencia MIT</a></small>
     <small><a href="https://opengameart.org/content/nintendo-style-funny-music-loop-01">Aquatic Circus / PlayOnLoop.com</a> / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>
   </section>
   <form id="chat" hidden>
@@ -33,15 +39,11 @@
   </form>
   <span id="chatStatus" class="sr-only" role="status"></span>
   <footer>
-    <div class="stick" id="stick" aria-label="Control tactil de nado" role="group">
-      <span aria-hidden="true">^</span><span aria-hidden="true">&lt; + &gt;</span><span aria-hidden="true">v</span>
-      <span id="thumb" aria-hidden="true">o</span>
-    </div>
     <div class="actions">
       <button id="feed">[ Alimentar ]</button>
-      <button id="wave" aria-expanded="false" aria-controls="greetings">[ Saludar ]</button>
+      <button id="wave" aria-label="Saludo aleatorio">[ Saludar ]</button>
+      <button id="chatToggle" aria-label="Chat" aria-expanded="false" aria-controls="chat">[ ... ]</button>
     </div>
-    <div id="greetings" aria-label="Elegir un saludo" hidden></div>
   </footer>
 </main>
 <form id="profile">
